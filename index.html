@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Denah Kursi Bus</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+
+:root{
+    --seat-w:100px;
+    --seat-h:34px;
+    --gap:8px;
+
+    --line:#cfd8e3;
+    --bg:#ffffff;
+    --hover:#eef5ff;
+    --booked:#ffdcdc;
+}
+
+/* ===== PAGE ===== */
+body{
+    background:linear-gradient(180deg,#eef2f5,#fff);
+    font-family:Segoe UI, Arial, sans-serif;
+}
+
+.sheet{
+    width:fit-content;
+    padding:20px;
+    margin:20px auto;
+    background:#fff;
+
+    border-radius:5px;
+    box-shadow:0 15px 40px rgba(0,0,0,.1);
+}
+
+/* ==== HEADER ===== */
+.header{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+    margin-bottom:14px;
+    font-weight:600;
+}
+
+/* ===== TOP ZONE ===== */
+.top{
+    display:grid;
+    grid-template-columns:
+        calc(var(--seat-w) * 2 + var(--gap))
+        var(--seat-w)
+        calc(var(--seat-w) * 3 + var(--gap)*2);
+    gap:var(--gap);
+    margin-bottom:16px;
+}
+
+.stack{
+    display:grid;
+    gap:var(--gap);
+}
+
+/* ===== BOX TOP ===== */
+.box{
+    height:34px;
+    background:linear-gradient(180deg,#f8fbff,#ffffff);
+    border:1px solid var(--line);
+
+    border-radius:5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:10px;
+    font-weight:600;
+    color:#444;
+
+    box-shadow:0 4px 8px rgba(0,0,0,.04);
+}
+
+/* ===== MAIN GRID ===== */
+.bus{
+    display:grid;
+    grid-auto-rows:auto;
+    gap:var(--gap);
+}
+
+.row{
+    display:grid;
+    grid-template-columns:
+        calc(var(--seat-w) * 2 + var(--gap))
+        var(--seat-w)
+        calc(var(--seat-w) * 3 + var(--gap)*2);
+    gap:var(--gap);
+}
+
+/* ===== seat block ===== */
+.left{
+    display:grid;
+    grid-template-columns:repeat(2,var(--seat-w));
+    gap:var(--gap);
+}
+
+.right{
+    display:grid;
+    grid-template-columns:repeat(3,var(--seat-w));
+    gap:var(--gap);
+}
+
+.lorong{
+    width:var(--seat-w);
+}
+
+/* ===== SEAT STYLE MODERN ===== */
+.seat{
+    height:var(--seat-h);
+    padding-left:8px;
+
+    display:flex;
+    align-items:center;
+    font-size:9px;
+    font-weight:500;
+
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:5px;
+
+    cursor:pointer;
+    transition:.15s;
+
+    box-shadow:0 2px 6px rgba(0,0,0,.05);
+}
+
+.seat:hover{
+    background:var(--hover);
+    transform:translateY(-1px);
+    box-shadow:0 5px 10px rgba(0,0,0,.08);
+}
+
+/* ===== BOOKED ===== */
+.booked{
+    background:var(--booked);
+    border-color:#e46a6a;
+    font-weight:600;
+}
+
+/* ===== SPECIAL ===== */
+.door{
+    background:#ededed;
+    cursor:default;
+}
+
+/* ===== BACK ROW ===== */
+.back{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:2px dashed #cbd5e1;
+
+    display:grid;
+    grid-template-columns:repeat(6,var(--seat-w));
+    gap:var(--gap);
+}
+
+/* ===== BUTTON ===== */
+.controls{
+    margin:16px 0;
+    text-align:center;
+}
+
+button{
+    background:linear-gradient(180deg,#111,#333);
+    color:white;
+    border:none;
+    border-radius:10px;
+    padding:10px 18px;
+    margin:0 10px;
+    cursor:pointer;
+    font-size:13px;
+
+    box-shadow:0 8px 16px rgba(0,0,0,.15);
+    transition:.15s;
+}
+button:hover{
+    transform:translateY(-1px);
+    box-shadow:0 10px 20px rgba(0,0,0,.2);
+}
+
+/* ===== MODAL ===== */
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(20,30,50,.45);
+    backdrop-filter:blur(3px);
+    justify-content:center;
+    align-items:center;
+}
+
+.card{
+    background:#fff;
+    padding:20px;
+    width:260px;
+    border-radius:14px;
+    text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);
+}
+
+input{
+    width:90%;
+    padding:8px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+/* ==========================
+   MOBILE RESPONSIVE MODE
+=========================== */
+
+
+/* Extra kecil (HP mini) */
+@media (max-width: 768px){
+
+  :root{
+    --seat-w:14vw;
+    --seat-h:5vw;
+    --gap:.8vw;    /* sedikit dikecilkan biar akurat */
+  }
+
+  body{
+    overflow-x:hidden;
+  }
+
+  .sheet{
+      max-width:100%;
+      margin:0 auto;
+      border-radius:5px;
+      overflow:hidden;
+  }
+
+  .seat{
+      font-size:1.2vw;
+      padding-left:1.5vw;
+  }
+
+  .top,
+  .row,
+  .back{
+      max-width:100%;
+  }
+
+  .box{
+      font-size:1.4vw;
+      border-radius: 5px;
+  }
+
+  button{
+      width:90%;
+      display:block;
+      margin:8px auto;
+  }
+}
+@media (max-width:420px){
+
+  :root{
+    --seat-w:13.7vw;
+    --seat-h:5.5vw;
+    --gap:.7vw;
+  }
+
+  .seat{ font-size:1.2vw }
+  .box{ font-size:1.4vw }
+}
+.modal{
+    justify-content:center;
+    align-items:center;
+    padding:12px;
+}
+
+.card{
+    width:90%;
+    max-width:280px;
+    box-sizing:border-box;
+}
+
+
+
+
+</style>
+</head>
+<body>
+
+<div class="sheet" id="paper">
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+    <span>WISATA ____________________</span>
+    
+</div>
+
+<!-- ===== TOP ZONE ===== -->
+<div class="top">
+    <div class="stack">
+        <div class="box">PINTU DEPAN</div>
+        <div class="box">HELPER</div>
+    </div>
+
+    <div class="stack">
+        <div class="box">TV</div>
+        <div class="box">TOUR LEADER</div>
+    </div>
+
+    <div class="box">DRIVER</div>
+</div>
+
+<!-- ===== MAIN GRID ===== -->
+<div id="bus" class="bus"></div>
+
+<!-- ===== BACK ROW ===== -->
+<div id="back" class="back"></div>
+
+</div>
+
+<div class="controls">
+    <button onclick="exportPDF()">Export PDF</button>
+    <button onclick="reset()">Reset</button>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal" id="modal">
+    <div class="card">
+        <h4 id="title"></h4>
+        <input id="nama" placeholder="Nama Penumpang">
+        <br><br>
+        <button onclick="save()">Simpan</button>
+        <button onclick="closeModal()">Batal</button>
+    </div>
+</div>
+
+
+
+<script>
+const TOTAL_SEAT=59;
+let data=JSON.parse(localStorage.getItem("BUS_SEAT"))||{};
+let selected=0;
+
+const bus=document.getElementById("bus");
+const back=document.getElementById("back");
+
+
+// ===== build seat =====
+function makeSeat(n){
+    const d=document.createElement("div");
+    d.className="seat";
+    if(data[n]) d.classList.add("booked");
+    d.innerHTML=n+". "+(data[n]||"");
+    d.onclick=()=>openSeat(n);
+    return d;
+}
+
+function makeDoor(){
+    const d=document.createElement("div");
+    d.className="seat door";
+    d.textContent="PINTU";
+    return d;
+}
+
+
+// ===== render =====
+function render(){
+
+    bus.innerHTML="";
+    back.innerHTML="";
+    let no=1;
+
+    // 10 BARIS UTAMA
+    for(let i=0;i<10;i++){
+
+        const row=document.createElement("div");
+        row.className="row";
+
+        const left=document.createElement("div");
+        left.className="left";
+        left.appendChild(makeSeat(no++));
+        left.appendChild(makeSeat(no++));
+
+        const lor=document.createElement("div");
+        lor.className="lorong";
+
+        const right=document.createElement("div");
+        right.className="right";
+        right.appendChild(makeSeat(no++));
+        right.appendChild(makeSeat(no++));
+        right.appendChild(makeSeat(no++));
+
+        row.append(left,lor,right);
+        bus.appendChild(row);
+    }
+
+    // ROW PINTU BELAKANG CHECK-IN
+    const row=document.createElement("div");
+    row.className="row";
+
+    row.appendChild(makeDoor());
+    row.appendChild(document.createElement("div"));
+
+    let right=document.createElement("div");
+    right.className="right";
+    right.appendChild(makeSeat(no++));
+    right.appendChild(makeSeat(no++));
+    right.appendChild(makeSeat(no++));
+
+    row.appendChild(right);
+    bus.appendChild(row);
+
+    // BARIS BELAKANG FULL 6
+    for(let i=0;i<6;i++){
+        back.appendChild(makeSeat(no++))
+    }
+
+    localStorage.setItem("BUS_SEAT",JSON.stringify(data));
+}
+
+// ===== modal =====
+function openSeat(n){
+    selected=n;
+    title.textContent="Kursi "+n;
+    nama.value=data[n]||"";
+    modal.style.display="flex";
+}
+
+function save(){
+    let v=nama.value.trim();
+    if(v) data[selected]=v;
+    else delete data[selected];
+
+    modal.style.display="none";
+    render();
+}
+function closeModal(){
+    modal.style.display="none";
+}
+
+// ===== reset =====
+function reset(){
+    if(confirm("Hapus semua booking?")){
+        data={};
+        render();
+    }
+}
+
+// ===== pdf export =====
+async function exportPDF(){
+
+    let canvas=await html2canvas(
+        document.getElementById("paper"),
+        {scale:2}
+    );
+
+    let img=canvas.toDataURL("image/png");
+
+    const {jsPDF}=window.jspdf;
+    let pdf=new jsPDF("p","pt","a4");
+
+    let w=pdf.internal.pageSize.getWidth();
+    let h=(canvas.height*w)/canvas.width;
+
+    pdf.addImage(img,"PNG",0,0,w,h);
+    pdf.save("DENAH-BUS.pdf");
+}
+
+
+render();
+</script>
+</body>
+</html>
